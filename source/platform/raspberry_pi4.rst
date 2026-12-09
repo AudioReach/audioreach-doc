@@ -281,12 +281,12 @@ Running an AudioReach Usecase
 
 Once all of the above setup is complete, follow the below steps to run an audio usecase:
 
-   * Push a ".wav" file onto some location in the Raspberry Pi, such as the "/etc" folder. Restart the system for the changes to take effect.
+   * Push a ".wav" file onto the "/data" folder in the Raspberry Pi. Restart the system for the changes to take effect.
    * Connect an external audio device (such as speakers or headphones) to the audio port of the Raspberry Pi.
    * Open a terminal and run the command **agm_server** (if not done so already).
    * Open another terminal window and run the below command to start the playback usecase:
  
-		**agmplay /[path_to_audio_file]/<clip_name>.wav -D 100 -d 100 -i PCM_RT_PROXY-RX-2**
+		**agmplay /data/<clip_name>.wav -D 100 -d 100 -i PCM_RT_PROXY-RX-2**
 
 Now the ".wav" file should play through the external audio device. If the Raspberry Pi is connected to ARC, the current usecase graph will appear in the graph view.
 The system logs for the usecase will be saved in the file "/var/log/messages".
