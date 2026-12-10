@@ -335,13 +335,13 @@ Once the board is booted, connect it to the internet using Ethernet or WiFi.
 Push Files to the Device
 ------------------------
 
-Copy the ``zephyr.elf`` image generated in Step 2 and a ``.wav`` audio file to a location on
-the device, such as ``/etc``:
+Copy the ``zephyr.elf`` image generated in Step 2 to a location on the device, such as ``/etc``,
+and a ``.wav`` audio file to the ``/data`` directory:
 
 .. code-block:: bash
 
    scp zephyr.elf root@<board_ip_address>:/etc/
-   scp <clip_name>.wav root@<board_ip_address>:/etc/
+   scp <clip_name>.wav root@<board_ip_address>:/data/
 
 .. _nxp_step4:
 
@@ -410,7 +410,7 @@ Start the simulated playback using ``agmplay``:
 
 .. code-block:: bash
 
-   agmplay /<path_to_audio_file>/[clip_name].wav -D 100 -d 100 -i PCM_RT_PROXY-RX-2
+   agmplay /data/<clip_name>.wav -D 100 -d 100 -i PCM_RT_PROXY-RX-2
 
 .. note::
    The ``-D 100`` and ``-d 100`` arguments specify the card index and device index
