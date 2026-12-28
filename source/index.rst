@@ -9,18 +9,19 @@ Welcome to AudioReach
 
 Announcements
 *************
+* (12/28/2026): Two platform updates have been released:
+
+	* The new :ref:`ventuno_q` platform reference guide covers bringing up AudioReach on the Arduino Ventuno Q.
+	  It runs on the published Arduino Debian image with PipeWire as the audio server, and covers
+	  playback and record use-cases with ``pw-play`` and ``pw-record``.
+	* The :ref:`raspberry_pi4` platform reference guide now covers an audio capture (record) use-case
+	  using the Codec Zero HAT, including the device tree changes and mixer settings needed to record with ``agmcap``.
+
+* (6/26/2026): AudioReach now supports the NXP i.MX 8M Plus EVK, with the AudioReach Engine running on the HiFi ADSP
+  under Zephyr OS and the rest of the AudioReach stack running on Linux. For more details, please refer to the
+  :ref:`imx8m_plus` platform reference guide.
+
 * (5/7/2026): The newly added :ref:`alsa_lib_using_audioreach` guide covers how to use ALSA lib with AudioReach to realize audio use-cases.
-
-* (10/6/2025): The newly added :ref:`dev_workflow` guide provides a starting point for developers to learn about the AudioReach developer workflow.
-
-* (8/22/2025): Two documentation pages have been recently released:
-
-	* The :ref:`available_modules` list provides an overview of all the available
-	  audio alogirithms in AudioReach, including where to locate them in the open source project and a basic description of their capabilities.
-	* The :ref:`adding_modules` guide outlines steps on how to add a custom audio algorithm to an AudioReach yocto build.
-
-* We are excited to announce that AudioReach adds Raspberry Pi to its portfolio of platforms!
-  For more details, please refer to :ref:`raspberry_pi4` platform reference guide
 
 Table of Contents
 *****************************************
