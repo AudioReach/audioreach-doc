@@ -337,6 +337,12 @@ Collect logs with QXDM and QACT
 To connect the Ventuno Q to QXDM and QACT on a Windows host over TCP/IP, using Wi-Fi or Ethernet,
 see :ref:`diag_over_wifi`.
 
+Run a keyword spotting application
+----------------------------------
+
+To run the Arduino "Hey Arduino!" keyword spotting example with the PipeWire default source as the
+microphone, see :ref:`ventunoq_pipewire_kws`.
+
 Troubleshooting
 ===============
 
