@@ -154,6 +154,14 @@ Raspberry Pi devices do not have a DSP, so instead support for ARE (AudioReach e
 			PACKAGECONFIG:pn-audioreach-graphmgr = "are_on_apps use_default_acdb_path ipc_dbus"
 			PACKAGECONFIG:pn-audioreach-graphservices = "are_on_apps"
 
+To use the audio capture use case with the Codec Zero audio board (see section `Audio Capture Use Case <#audio-capture-use-case>`__), add the Codec Zero device tree overlay to the boot partition by adding the below line to the "local.conf" file:
+
+	.. code-block:: bash
+
+		RPI_KERNEL_DEVICETREE_OVERLAYS:append = " overlays/iqaudio-codec.dtbo"
+
+This installs **iqaudio-codec.dtbo** in the "/boot/overlays" folder of the image. The overlay is enabled at run time through "/boot/config.txt".
+
 Step 4: Compile the image
 -------------------------
 
@@ -325,70 +333,79 @@ to **agmplay** for audio playback. To use aplay with AudioReach:
 Audio Capture Use Case
 ----------------------
 
-Capturing audio on the Raspberry Pi requires adding a HAT audio board that supports mic input. Codec Zero is one such board and is chosen for this guide. Follow the instructions to install and configure the Codec Zero audio board at: `Raspberry Pi Audio Docs <https://www.raspberrypi.com/documentation/accessories/audio.html>`_
+Capturing audio on the Raspberry Pi requires adding a HAT audio board that supports mic input. Codec Zero is one such board and is chosen for this guide. Follow the instructions to install the Codec Zero audio board at: `Raspberry Pi Audio Docs <https://www.raspberrypi.com/documentation/accessories/audio.html>`_
 
-Additionally update /boot/config.txt with the following changes:
+The Codec Zero board is enabled through the **iqaudio-codec** device tree overlay. Make sure the image was built with the overlay line in the "local.conf" file (see section `Step 3: Add AudioReach to system image <#step-3-add-audioreach-to-system-image>`__), and check that the overlay is present on the Raspberry Pi:
+
+	.. code-block:: bash
+
+		ls /boot/overlays/iqaudio-codec.dtbo
+
+.. note::
+   If the image was built without the overlay, the overlay can be copied to an existing image instead of reflashing it. Copy **iqaudio-codec.dtbo** from the "boot/overlays" folder of the Raspberry Pi firmware (for example from "<yocto_build_root>/build/tmp/work/raspberrypi4-poky-linux-gnueabi/rpi-bootfiles/") to the "/boot/overlays" folder on the Raspberry Pi using SCP.
+
+**Enable the Codec Zero board**
+
+Update /boot/config.txt with the following changes:
 
    * Navigate to the file "/boot/config.txt"
    * Locate the line **dtoverlay=vc4-kms-v3d**
    * Change this line to **dtoverlay=vc4-kms-v3d,noaudio**
    * Locate the commented out line **#dtparam=i2s=on**
    * Uncomment it to become: **dtparam=i2s=on**
+   * Locate the line **dtparam=audio=on**
+   * Change this line to **dtparam=audio=off**
 
-.. note::
-   **The Codec Zero device will need to be added manually to the Linux device tree to be enumerated by default.**
-   To have the Codec Zero board enumerated by default apply the patch file with the required device tree changes here: :download:`codecZeroDTChanges.patch <../static/codecZeroDTChanges.patch>`
+      * This disables the on-board Headphones sound card so that the Codec Zero board is enumerated as sound card 0.
+   * Add the below line at the end of the file:
 
-**Applying the Device Tree Patch**
+	.. code-block:: text
 
-Before building the Yocto image, apply the provided patch to your Linux kernel source tree to add Codec Zero device tree support.
+		dtoverlay=iqaudio-codec
 
-   * Navigate to the root of your Linux kernel source directory:
+   * Save the file and reboot the Raspberry Pi.
 
-	.. code-block:: bash
-
-		cd <path_to_linux_kernel_source>
-
-   * Apply the patch using ``git apply``:
+After the reboot, check that the Codec Zero sound card is enumerated:
 
 	.. code-block:: bash
 
-		git apply codecZeroDTChanges.patch
+		cat /proc/asound/cards
 
-   * Alternatively, apply using the ``patch`` command:
+The sound card list should read:
 
-	.. code-block:: bash
+	.. code-block:: text
 
-		patch -p1 < codecZeroDTChanges.patch
+		0 [IQaudIOCODEC    ]: IQaudIOCODEC - IQaudIOCODEC
 
-   * Verify the patch was applied successfully:
+**Configure the capture backend**
 
-	.. code-block:: bash
+The Codec Zero board captures 2 channels at 48 kHz. Update the capture backend configuration to match:
 
-		git diff --stat
-
-   * Rebuild the kernel and device tree blobs, then reflash the image onto the Raspberry Pi.
+   * Navigate to the file "/etc/backend_conf.xml"
+   * Locate the line **<device name="PCM_RT_PROXY-TX-2" rate="48000" ch="1" bits="16" />**
+   * Change **ch="1"** to **ch="2"**
+   * Save the file.
 
 **Running the Capture Use Case**
 
 To run the audio capture use case:
 
-   * Turn on microphones and configure controls for Codec Zero card:
+   * Turn on the microphone and configure the controls for the Codec Zero card. The Codec Zero board has a single on-board MEMS microphone connected to the Mic 2 input. The commands below route it to both the left and right channels:
 
 	.. code-block:: bash
 
-		amixer -c 0 cset numid=23 on      # Mic 1 Switch ON
-		amixer -c 0 cset numid=1 5        # Mic 1 Volume
-		amixer -c 0 cset numid=24 on      # Mic 2 Switch ON
-		amixer -c 0 cset numid=2 5        # Mic 2 Volume
-		amixer -c 0 cset numid=27 on      # ADC Switch
-		amixer -c 0 cset numid=5 114,114  # ADC Volume
-		amixer -c 0 cset numid=26 on      # Mixin PGA Switch
-		amixer -c 0 cset numid=4 7,7      # Mixin PGA Volume
-		amixer -c 0 cset numid=73 on      # Mixin Left Mic 1 ON
-		amixer -c 0 cset numid=74 off     # Mixin Left Mic 2 OFF
-		amixer -c 0 cset numid=77 on      # Mixin Right Mic 2 ON
-		amixer -c 0 cset numid=78 off     # Mixin Right Mic 1 OFF
+		amixer -c 0 cset name='Mic 1 Switch' on
+		amixer -c 0 cset name='Mic 1 Volume' 5
+		amixer -c 0 cset name='Mic 2 Switch' on
+		amixer -c 0 cset name='Mic 2 Volume' 5
+		amixer -c 0 cset name='ADC Switch' on
+		amixer -c 0 cset name='ADC Volume' 114,114
+		amixer -c 0 cset name='Mixin PGA Switch' on
+		amixer -c 0 cset name='Mixin PGA Volume' 7,7
+		amixer -c 0 cset name='Mixin Left Mic 1 Switch' off
+		amixer -c 0 cset name='Mixin Left Mic 2 Switch' on
+		amixer -c 0 cset name='Mixin Right Mic 1 Switch' off
+		amixer -c 0 cset name='Mixin Right Mic 2 Switch' on
 		amixer -c 0 cset name='DAI Left Source MUX' 'ADC Left'
 		amixer -c 0 cset name='DAI Right Source MUX' 'ADC Right'
 
@@ -404,9 +421,10 @@ To run the audio capture use case:
 
 		agmcap /data/rec.wav -D 100 -d 101 -i PCM_RT_PROXY-TX-2
 
-The file /data/rec.wav should contain stereo audio data captured from the MEMS microphones on the Codec Zero card.
-Use SCP to copy the recorded wav files to your host machine to play/edit in your favorite audio editor.
+   * Press **Ctrl+C** to stop the recording.
 
+The file /data/rec.wav contains 2 channel audio data captured from the on-board MEMS microphone of the Codec Zero card. Since a single microphone is routed to both channels, the left and right channels carry the same signal.
+Use SCP to copy the recorded wav files to your host machine to play/edit in your favorite audio editor.
 
 Troubleshooting
 ===============
@@ -434,6 +452,8 @@ When connected to the Codec Zero device the sound card list should read:
 .. code-block:: text
 
    0 [IQaudIOCODEC    ]: IQaudIOCODEC - IQaudIOCODEC
+
+If the Codec Zero sound card is not listed, check that the file "/boot/overlays/iqaudio-codec.dtbo" is present and that "/boot/config.txt" contains the line **dtoverlay=iqaudio-codec** (see section `Audio Capture Use Case <#audio-capture-use-case>`__).
 
 Check the sound card ID
 -----------------------
