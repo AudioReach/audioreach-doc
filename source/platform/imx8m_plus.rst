@@ -1,4 +1,4 @@
-.. _nxp_imx8m:
+.. _imx8m_plus:
 
 NXP IMX8M Plus
 #################
@@ -14,7 +14,7 @@ image for the HiFi ADSP, set up the device, and run an AudioReach usecase.
 Architecture Overview
 =====================
 
-.. figure:: images/nxp_imx8m_plus_evk_arch_diagram.png
+.. figure:: images/imx8m_plus_evk_arch_diagram.png
    :figclass: fig-center
    :scale: 100 %
 
@@ -43,13 +43,13 @@ currently in development.
 The graph topology can be visualized in real time during an active usecase using the PC-based
 GUI tool AudioReach Creator (ARC, also known as QACT).
 
-.. figure:: images/nxp_playback_use_case_topology.png
+.. figure:: images/imx8m_plus_playback_use_case_topology.png
    :figclass: fig-center
    :scale: 100 %
 
 The above diagram shows the usecase graph currently enabled for the NXP IMX8M Plus.
 
-.. _nxp_step1:
+.. _imx8m_plus_step1:
 
 Step 1: Create a Yocto Image
 ============================
@@ -136,7 +136,7 @@ the integrated AudioReach components:
 
    bitbake imx-image-multimedia
 
-.. _nxp_step2:
+.. _imx8m_plus_step2:
 
 Step 2: Create a Zephyr Image
 =============================
@@ -283,7 +283,7 @@ If the build is successful, the build artifacts are generated under the
   build-time options and enabled modules, and is useful for verifying the configuration used
   to produce the firmware.
 
-.. _nxp_step3:
+.. _imx8m_plus_step3:
 
 Step 3: Setup the Device
 ========================
@@ -343,7 +343,7 @@ and a ``.wav`` audio file to the ``/data`` directory:
    scp zephyr.elf root@<board_ip_address>:/etc/
    scp <clip_name>.wav root@<board_ip_address>:/data/
 
-.. _nxp_step4:
+.. _imx8m_plus_step4:
 
 Step 4: Run an AudioReach Usecase
 =================================
