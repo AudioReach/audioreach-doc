@@ -10,3 +10,5 @@ AudioReach Developer Guides
    plat_port
    available_modules
    alsalib_using_audioreach
+   diag_over_wifi
+   ventunoq_pipewire_kws
